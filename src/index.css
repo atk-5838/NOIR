@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #0a0908;
+    color: #f5f0e8;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-image: radial-gradient(
+      ellipse 90% 45% at 50% -8%,
+      rgba(212, 175, 122, 0.085) 0%,
+      rgba(212, 175, 122, 0.02) 45%,
+      transparent 75%
+    );
+    background-repeat: no-repeat;
+  }
+}
+
+/* Editorial paper grain & 3D book physics helpers */
+.book-perspective {
+  perspective: 2600px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.paper-surface {
+  background-color: #f6f1e7;
+  background-image:
+    radial-gradient(at 15% 15%, rgba(255, 255, 255, 0.65) 0%, transparent 55%),
+    radial-gradient(at 85% 85%, rgba(210, 196, 174, 0.34) 0%, transparent 55%);
+  color: #181512;
+}
+
+.paper-surface-verso {
+  background-color: #f3ede2;
+  background-image:
+    linear-gradient(to left, rgba(24, 21, 18, 0.11) 0%, rgba(24, 21, 18, 0.03) 7%, transparent 22%),
+    radial-gradient(at 25% 20%, rgba(255, 255, 255, 0.55) 0%, transparent 60%);
+  color: #181512;
+}
+
+.paper-surface-recto {
+  background-color: #f7f2e8;
+  background-image:
+    linear-gradient(to right, rgba(24, 21, 18, 0.12) 0%, rgba(24, 21, 18, 0.03) 7%, transparent 22%),
+    radial-gradient(at 75% 20%, rgba(255, 255, 255, 0.6) 0%, transparent 60%);
+  color: #181512;
+}
+
+/* Subtle page stack edges */
+.page-stack-left {
+  background: repeating-linear-gradient(
+    to right,
+    #e5dfd2 0px,
+    #e5dfd2 1px,
+    #d4cbb9 1px,
+    #d4cbb9 2px
+  );
+}
+
+.page-stack-right {
+  background: repeating-linear-gradient(
+    to left,
+    #e5dfd2 0px,
+    #e5dfd2 1px,
+    #d4cbb9 1px,
+    #d4cbb9 2px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-perspective *,
+  .preserve-3d {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

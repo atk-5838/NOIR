@@ -1,0 +1,6 @@
+{
+  "name": "NOIR — Luxury Gastronomic Delivery & Editorial Menu",
+  "description": "An interactive luxury culinary magazine and fine-dining delivery platform featuring tactile 3D book-page-turning physics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

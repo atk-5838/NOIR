@@ -1,0 +1,145 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated customer delivery profile and saved address.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth user ID.",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Customer full name.",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email.",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "description": "Delivery contact phone number.",
+          "maxLength": 32
+        },
+        "streetAddress": {
+          "type": "string",
+          "description": "Primary street address for delivery.",
+          "maxLength": 200
+        },
+        "apartment": {
+          "type": "string",
+          "description": "Flat, floor, or landmark.",
+          "maxLength": 100
+        },
+        "city": {
+          "type": "string",
+          "description": "Delivery city or neighborhood.",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "DeliveryOrder": {
+      "title": "DeliveryOrder",
+      "description": "Customer food delivery order record with itemized courses and dispatch info.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "description": "Human-readable order code.",
+          "maxLength": 24
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128
+        },
+        "placedAt": {
+          "type": "string",
+          "description": "Formatted order timestamp.",
+          "maxLength": 64
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of ordered dish summaries (max 30)."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Pre-tax dish subtotal in INR."
+        },
+        "deliveryFee": {
+          "type": "number",
+          "description": "Courier delivery fee in INR."
+        },
+        "serviceTax": {
+          "type": "number",
+          "description": "GST/tax in INR."
+        },
+        "total": {
+          "type": "number",
+          "description": "Final order total in INR."
+        },
+        "customer": {
+          "type": "object",
+          "description": "Delivery recipient details."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Confirmed — Kitchen Preparing",
+            "Out for Delivery",
+            "Delivered"
+          ],
+          "description": "Order fulfillment stage."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "orderNumber",
+        "userId",
+        "placedAt",
+        "items",
+        "subtotal",
+        "deliveryFee",
+        "serviceTax",
+        "total",
+        "customer",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user delivery profile documents keyed by Firebase Auth UID."
+    },
+    "/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/DeliveryOrder"
+      },
+      "description": "Customer delivery orders strictly owned and queried by userId."
+    }
+  }
+}

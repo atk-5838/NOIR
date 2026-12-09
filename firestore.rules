@@ -1,0 +1,160 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'phone',
+          'streetAddress',
+          'apartment',
+          'city',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.uid.size() <= 128
+        && data.displayName is string
+        && data.displayName.size() > 0
+        && data.displayName.size() <= 100
+        && data.email is string
+        && data.email.size() > 0
+        && data.email.size() <= 160
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 32))
+        && (!('streetAddress' in data) || (data.streetAddress is string && data.streetAddress.size() <= 200))
+        && (!('apartment' in data) || (data.apartment is string && data.apartment.size() <= 100))
+        && (!('city' in data) || (data.city is string && data.city.size() <= 80))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomerMap(c) {
+      return c is map
+        && c.keys().hasAll(['fullName', 'phone', 'streetAddress', 'city', 'deliveryWindow', 'paymentMethod'])
+        && c.keys().hasOnly([
+          'fullName',
+          'phone',
+          'streetAddress',
+          'apartment',
+          'city',
+          'deliveryWindow',
+          'paymentMethod',
+          'courierNote'
+        ])
+        && c.fullName is string && c.fullName.size() > 0 && c.fullName.size() <= 100
+        && c.phone is string && c.phone.size() > 0 && c.phone.size() <= 32
+        && c.streetAddress is string && c.streetAddress.size() > 0 && c.streetAddress.size() <= 200
+        && (!('apartment' in c) || (c.apartment is string && c.apartment.size() <= 100))
+        && c.city is string && c.city.size() > 0 && c.city.size() <= 80
+        && c.deliveryWindow is string && c.deliveryWindow.size() <= 80
+        && c.paymentMethod is string && c.paymentMethod.size() <= 80
+        && (!('courierNote' in c) || (c.courierNote is string && c.courierNote.size() <= 240));
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'orderNumber',
+          'userId',
+          'placedAt',
+          'items',
+          'subtotal',
+          'deliveryFee',
+          'serviceTax',
+          'total',
+          'customer',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'orderNumber',
+          'userId',
+          'placedAt',
+          'items',
+          'subtotal',
+          'deliveryFee',
+          'serviceTax',
+          'total',
+          'customer',
+          'status',
+          'createdAt'
+        ])
+        && data.orderNumber is string && data.orderNumber.size() > 0 && data.orderNumber.size() <= 24
+        && data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128
+        && data.placedAt is string && data.placedAt.size() > 0 && data.placedAt.size() <= 64
+        && data.items is list && data.items.size() > 0 && data.items.size() <= 30
+        && data.items[0] is map
+        && data.subtotal is number && data.subtotal >= 0
+        && data.deliveryFee is number && data.deliveryFee >= 0
+        && data.serviceTax is number && data.serviceTax >= 0
+        && data.total is number && data.total >= 0
+        && isValidCustomerMap(data.customer)
+        && data.status is string
+        && data.status in ['Confirmed — Kitchen Preparing', 'Out for Delivery', 'Delivered']
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'phone',
+          'streetAddress',
+          'apartment',
+          'city',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
